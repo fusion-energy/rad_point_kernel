@@ -46,6 +46,16 @@ def test_invalid_quantity_preserves_cross_sections(tmp_path, monkeypatch, config
     assert os.environ.get("OPENMC_CROSS_SECTIONS") == previous_env
 
 
+def test_old_openmc_version_only_blocks_transport(iron, monkeypatch):
+    monkeypatch.setattr(openmc, "__version__", "0.15.2")
+    source = rpk.Source("photon", 1e6)
+    with pytest.raises(RuntimeError, match=r"OpenMC 0\.16\.0.*surface flux.*0\.15\.2"):
+        rpk.compute_buildup([[rpk.Layer(5, iron)]], source, ["flux-photon"])
+
+    void = rpk.compute_buildup([[rpk.Layer(5)]], source, ["flux-photon"])[0]
+    assert void.buildup["flux-photon"] == 1.0
+
+
 def test_compute_buildup_single_geometry(iron):
     layers = [rpk.Layer(thickness=5, material=iron)]
     source = rpk.Source(particle="photon", energy=1e6)

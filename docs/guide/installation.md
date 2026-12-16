@@ -18,8 +18,12 @@ Monte Carlo build-up calculations require OpenMC 0.16.0 or newer for scalar surf
 **Pre-built wheels (easiest):**
 
 ```bash
-python -m pip install --extra-index-url https://shimwell.github.io/wheels openmc
+python -m pip install --upgrade --extra-index-url https://shimwell.github.io/wheels openmc
 ```
+
+If you see an unexpected `components` keyword error in an older example, check
+both `python -c "import openmc; print(openmc.__version__)"` and `openmc --version`.
+The Python package and executable must both support surface flux tallies.
 
 **Or follow the official guide:**
 

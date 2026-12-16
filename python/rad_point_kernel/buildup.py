@@ -282,6 +282,13 @@ def _run_mc(layers, source, coupled, quantities, particles_per_batch, batches, m
     """Run a single MC simulation. Returns dict: quantity_name -> (mean, std_dev)."""
     import openmc
 
+    if np.lib.NumpyVersion(openmc.__version__) < "0.16.0":
+        raise RuntimeError(
+            f"compute_buildup requires OpenMC 0.16.0 or newer for scalar surface "
+            f"flux tallies (found {openmc.__version__}). Upgrade both the OpenMC "
+            "Python package and executable."
+        )
+
     source_energy = source.energy  # float or list of (energy, weight) tuples
 
     # Materials
@@ -290,12 +297,9 @@ def _run_mc(layers, source, coupled, quantities, particles_per_batch, batches, m
     for layer in layers:
         mat = layer.material
         if mat is not None:
-            omc_mat = openmc.Material(
-                components=mat.nuclide_mass_fractions(),
-                density=mat.density,
-                density_units="g/cm3",
-                percent_type="wo",
-            )
+            omc_mat = openmc.Material()
+            omc_mat.add_components(mat.nuclide_mass_fractions(), percent_type="wo")
+            omc_mat.set_density("g/cm3", mat.density)
             omc_materials.append(omc_mat)
             layer_mats.append(omc_mat)
         else:
