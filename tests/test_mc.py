@@ -146,6 +146,22 @@ def test_buildup_result_applied_to_calculate_dose(iron):
     assert corrected.buildup_factor == pytest.approx(r.buildup["dose-AP-photon"])
 
 
+@pytest.mark.parametrize("particle, energy", [
+    ("neutron", 0.0625),
+    ("neutron", 1e6),
+    ("photon", 12.5e3),
+])
+def test_dose_response_matches_point_kernel_in_dilute_iron(particle, energy):
+    dilute_iron = rpk.Material({"Fe": 1.0}, density=1e-12)
+    quantity = f"dose-AP-{particle}"
+    result = rpk.compute_buildup(
+        [[rpk.Layer(10, dilute_iron)]], rpk.Source(particle, energy), [quantity],
+        particles_per_batch=500, batches=5, max_batches=5,
+    )[0]
+
+    assert result.buildup[quantity] == pytest.approx(1.0, rel=1e-6)
+
+
 def test_compute_buildup_synthesizes_dose_total(iron):
     """Requesting dose-AP-neutron + dose-AP-coupled-photon for a neutron source
     must auto-add a dose-AP-total quantity that equals the sum of the two doses."""

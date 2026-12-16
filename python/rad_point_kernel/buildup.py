@@ -378,7 +378,7 @@ def _run_mc(layers, source, coupled, quantities, particles_per_batch, batches, m
             tally = openmc.Tally(name=q_name)
             tally.filters = [
                 surface_filter, particle_filter,
-                openmc.EnergyFunctionFilter(energy, coeffs),
+                openmc.EnergyFunctionFilter(energy, coeffs, interpolation="log-log"),
             ]
             tally.scores = ["current"]
             tally.triggers.append(openmc.Trigger("rel_err", trigger_rel_err))
