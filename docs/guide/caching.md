@@ -123,6 +123,8 @@ for t in sorted(cached):
 
 ## Caches and version upgrades
 
+Recompute any cached flux and dose results generated with the old surface current estimator before using them with scalar surface flux results. The JSON keys are unchanged, but the two estimators differ for scattered particles. Do not combine them in a single fit.
+
 `BuildupResult` round-trips through JSON faithfully, but a cache only contains the quantities that existed when it was written. If a later release adds new quantities (for example `dose-{geo}-total` was added in 1.4.0 alongside `dose-{geo}` and `dose-{geo}-coupled-photon`), loading an older cache gives you a `BuildupResult` *without* the new keys. Two consequences to watch for:
 
 - Reading a missing key by name raises `KeyError` (e.g. `r.mc["dose-AP-total"]` on a 1.3.x cache).
