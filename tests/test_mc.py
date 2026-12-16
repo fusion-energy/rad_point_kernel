@@ -26,6 +26,26 @@ def iron():
     return rpk.Material(composition={"Fe": 1.0}, density=7.874)
 
 
+@pytest.mark.parametrize("configured", [True, False])
+@pytest.mark.parametrize("quantity", ["invalid", "flux-neutron"])
+def test_invalid_quantity_preserves_cross_sections(tmp_path, monkeypatch, configured, quantity):
+    if not configured:
+        monkeypatch.delitem(openmc.config, "cross_sections")
+    previous = openmc.config.get("cross_sections")
+    previous_env = os.environ.get("OPENMC_CROSS_SECTIONS")
+    override = tmp_path / "cross_sections.xml"
+    override.touch()
+
+    with pytest.raises(ValueError):
+        rpk.compute_buildup(
+            [[rpk.Layer(1)]], rpk.Source("photon", 1e6), [quantity],
+            cross_sections=override,
+        )
+
+    assert openmc.config.get("cross_sections") == previous
+    assert os.environ.get("OPENMC_CROSS_SECTIONS") == previous_env
+
+
 def test_compute_buildup_single_geometry(iron):
     layers = [rpk.Layer(thickness=5, material=iron)]
     source = rpk.Source(particle="photon", energy=1e6)

@@ -224,6 +224,16 @@ def compute_buildup(
                 f"at the origin."
             )
 
+    # Parse quantities and validate against source particle.
+    parsed = []
+    for q in quantities:
+        p = _parse_quantity(q)
+        _check_quantity_against_source(p, source, q)
+        parsed.append((q, p))
+
+    # Determine transport mode
+    needs_coupled = any(p[3] for _, p in parsed)
+
     sentinel = object()
     prev_xs = sentinel
     if cross_sections is not None:
@@ -234,16 +244,6 @@ def compute_buildup(
             path = path / "cross_sections.xml"
         prev_xs = openmc.config.get("cross_sections", sentinel)
         openmc.config["cross_sections"] = str(path)
-
-    # Parse quantities and validate against source particle.
-    parsed = []
-    for q in quantities:
-        p = _parse_quantity(q)
-        _check_quantity_against_source(p, source, q)
-        parsed.append((q, p))
-
-    # Determine transport mode
-    needs_coupled = any(p[3] for _, p in parsed)
 
     results = []
     try:
