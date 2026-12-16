@@ -28,6 +28,11 @@ folder of the repository.
 | [Primary-photon fit form quality](primary_photon_fit_quality.md) | $B_\mathrm{photon}(\tau)$ across 13 photon-source materials | MC anchor library (leave-one-out) | Mean holdout $z = 2.1$ |
 | [Secondary-photon fit form quality](secondary_photon_fit_quality.md) | $B_\mathrm{coupled-photon}(\tau)$ across 21 materials | MC anchor library (leave-one-out) | Mean holdout $z = 6.0$ |
 
+## Model comparisons
+
+[Borated polyethylene](borated_polyethylene.md) compares removal transmission
+with published MCNP6 slab-current results for 16 energies and three compositions.
+
 ## Validation status
 
 No validation cases have been added yet — validation requires
