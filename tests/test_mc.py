@@ -196,6 +196,18 @@ def test_compute_buildup_synthesizes_dose_total(iron):
     )
 
 
+def test_void_and_material_in_one_batch(iron):
+    void, shield = rpk.compute_buildup(
+        [[rpk.Layer(10)], [rpk.Layer(5, iron)]], rpk.Source("photon", 1e6),
+        ["flux-photon"], particles_per_batch=500, batches=5, max_batches=5,
+    )
+
+    assert void.buildup["flux-photon"] == 1.0
+    assert void.mc_std_dev["flux-photon"] == 0.0
+    assert shield.optical_thickness > 0
+    assert shield.mc_std_dev["flux-photon"] > 0
+
+
 def test_compute_buildup_accepts_total_dose_shorthand(iron):
     """quantities=['dose-AP-total'] is shorthand for both halves; the result
     must carry all three keys (neutron, coupled-photon, total)."""
