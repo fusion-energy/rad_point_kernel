@@ -36,6 +36,7 @@ The returned `CalcResult` object has these properties:
 - `transmission_fraction` - exp(-Sigma*t)
 - `optical_thickness` - Sum(Sigma_r,i * t_i)
 - `buildup_factor` - B (1.0 if no build-up model given)
+- `flux_buildup_factor` - the flux build-up factor; differs from `buildup_factor` only for dose results from a [spectrum](source_spectra.md#results-for-a-spectrum)
 - `total_distance_cm` - total distance from source to detector
 - `source_strength` - the strength the result has been scaled by (1.0 = unscaled)
 

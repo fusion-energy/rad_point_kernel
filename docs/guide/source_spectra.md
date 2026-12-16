@@ -59,3 +59,14 @@ print(f"D-T + D-D transmission through 10 cm Fe: {frac}")
 ## Weighting
 
 Mixed-energy sources are weighted proportionally internally: weights are normalized, so `(95, 5)` and `(0.95, 0.05)` give identical results. This applies to all calculation functions: transmission, flux, and dose.
+
+Energies must be finite and positive. Weights must be finite and non-negative, with at least one positive weight; `Source` raises `ValueError` otherwise. A line with zero weight is ignored.
+
+## Results for a spectrum
+
+Flux and dose are the weighted sums of each line's contribution, with each line using its own dose coefficient. The summary fields describe the spectrum as a whole:
+
+- `transmission_fraction` is the source-weighted transmission.
+- `optical_thickness` is -ln(`transmission_fraction`), so it is exactly 0 in a void.
+- `buildup_factor` is the effective factor for the requested quantity: corrected / uncorrected dose for a dose calculation, flux otherwise.
+- `flux_buildup_factor` is the effective flux factor. On a dose result it usually differs from `buildup_factor`, because lines with higher dose coefficients carry more weight in the dose.

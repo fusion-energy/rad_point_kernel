@@ -125,15 +125,16 @@ Returned by flux and dose calculations. Numeric fields are normalised per source
 
 - `flux` - flux at the outer surface (per source particle until scaled).
 - `dose` - effective dose (Sv per source particle until scaled). Present for dose calculations only.
-- `transmission_fraction` - exp(-Sigma*t).
-- `optical_thickness` - Sum(Sigma_r,i * t_i).
-- `buildup_factor` - applied build-up factor (1.0 if none).
+- `transmission_fraction` - exp(-Sigma*t). For a spectrum, the source-weighted sum over lines.
+- `optical_thickness` - Sum(Sigma_r,i * t_i). For a spectrum, -ln(transmission_fraction), so it is exactly 0 in a void.
+- `buildup_factor` - applied build-up factor (1.0 if none). For a spectrum, the effective factor for the requested quantity: corrected / uncorrected dose for a dose calculation, flux otherwise.
+- `flux_buildup_factor` - effective flux build-up factor. Equals `buildup_factor` except on spectrum dose results, where the flux and dose factors differ.
 - `total_distance_cm` - total distance from source to detector (cm).
 - `source_strength` - strength baked into `flux` and `dose` (1.0 = unscaled).
 
 **Methods:**
 
-- `scale(strength)` - returns a new `CalcResult` with `flux` and `dose` multiplied to reflect the given absolute strength. Re-scaling replaces the previous strength rather than compounding. Strength must be > 0.
+- `scale(strength)` - returns a new `CalcResult` with `flux` and `dose` multiplied to reflect the given absolute strength. Re-scaling replaces the previous strength rather than compounding. Strength must be finite and > 0.
 
 ### `SecondaryGammaResult`
 
@@ -174,8 +175,8 @@ Result of a single Monte Carlo build-up computation from `compute_buildup`. The 
 - `mc_std_dev` - Monte Carlo standard deviation.
 - `pk` - point-kernel reference value.
 - `buildup` - build-up factor (mc / pk; dimensionless ratio, never affected by scaling).
-- `optical_thickness` - total optical thickness (float).
-- `source_strength` - strength baked into `mc`, `mc_std_dev`, `pk` (1.0 = unscaled).
+- `optical_thickness` - total optical thickness (float), taken from the point-kernel flux calculation. For a spectrum source this is -ln of the source-weighted transmission.
+- `source_strength` - strength baked into `mc`, `mc_std_dev`, `pk` (1.0 = unscaled). Must be finite and > 0, including when loaded with `from_dict` or `load`.
 
 Can be passed directly to any calculation function as the `buildup` argument.
 
