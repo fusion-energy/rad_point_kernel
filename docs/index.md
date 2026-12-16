@@ -4,7 +4,7 @@ A fast engineering tool for neutron and photon shielding calculations.
 
 ## What it does
 
-Point Kernel Calculator estimates radiation dose and flux behind shielding using the point-kernel method. It handles:
+Point Kernel Calculator estimates radiation dose and flux from a single isotropic point source surrounded by concentric spherical layers. It handles:
 
 - **Photon sources** - monoenergetic (e.g. Cs-137) or multi-line spectra (e.g. Co-60)
 - **Neutron sources** - monoenergetic (DT) or mixed spectra (DT + DD)
