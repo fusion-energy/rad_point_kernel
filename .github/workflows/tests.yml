@@ -30,4 +30,4 @@ jobs:
       - run: pip install -e .
       - run: pip install pytest
       - uses: ./.github/actions/setup-openmc
-      - run: pytest tests/test_mc.py -v
+      - run: pytest tests/test_mc.py tests/test_weight_windows.py -v
