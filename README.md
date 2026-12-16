@@ -17,5 +17,13 @@ The software supports single-layer and multi-layer shielding simulations, enabli
 
 These tools allow engineers and researchers to perform fast and reliable radiation shielding assessments. 🚀
 
+### Installation
+
+See the [installation guide](https://fusion-energy.github.io/rad_point_kernel/guide/installation/).
+
+### Quick start
+
+See the [quick start](https://fusion-energy.github.io/rad_point_kernel/#quick-start) in the documentation.
+
 📚 Documentation (installation, usage, and theory) is available at:
 **https://fusion-energy.github.io/rad_point_kernel**

@@ -6,6 +6,8 @@
 pip install rad_point_kernel
 ```
 
+Rad Point Kernel requires Python 3.10 or newer.
+
 This gives you everything for point-kernel calculations, build-up factor fitting (Shin-Ishii double-exponential in 1D, thin-plate-spline RBF for multi-layer), and plotting.
 
 ## OpenMC for Monte Carlo build-up factors
