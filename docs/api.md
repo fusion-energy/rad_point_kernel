@@ -12,7 +12,8 @@ import rad_point_kernel as rpk
 
 ### `Source(particle, energy)`
 
-Defines a radiation source by particle type and energy.
+Defines one isotropic point source at the centre of the spherical layers.
+All energies in a [source spectrum](guide/source_spectra.md) share that position.
 
 - `particle` - `"neutron"` or `"photon"`.
 - `energy` - energy in eV as a single float, or a list of `(energy_eV, weight)` tuples for multi-line spectra.

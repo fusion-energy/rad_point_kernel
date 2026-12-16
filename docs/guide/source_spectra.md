@@ -1,5 +1,13 @@
 # Source spectra
 
+Each `Source` represents **one isotropic point source** at the centre of the
+[concentric spherical layers](layers.md). Flux and dose are evaluated at the
+outer radius, the sum of the layer thicknesses including voids.
+
+Each line in a spectrum is emitted from that same point. For example, the two
+Co-60 lines below represent two photon energies, not two source positions.
+The model does not integrate over a line, surface or volume source.
+
 The `Source` object accepts either a single energy value in eV or a list of `(energy_eV, weight)` tuples for multi-line sources. Weights are normalized internally, so their scale does not matter.
 
 ## Single energy line
