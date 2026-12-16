@@ -131,6 +131,8 @@ def _expand_total_requests(quantities, source):
     the output side fills the total key back in, so the user can request and
     read the same string. Order-preserving and dedup'd.
     """
+    if isinstance(quantities, str):
+        quantities = [quantities]
     out = []
     seen = set()
 
@@ -200,12 +202,9 @@ def compute_buildup(
         Sv/s, particles/hr gives Sv/hr, and particles/shot gives Sv/shot.
         For a rate in particles/s, use `result.scale(rate * 3600)` for Sv/hr.
     """
-    if isinstance(quantities, str):
-        quantities = [quantities]
-    quantities = list(quantities)
+    quantities = _expand_total_requests(quantities, source)
     if not quantities:
         raise ValueError("compute_buildup: 'quantities' must be non-empty")
-    quantities = _expand_total_requests(quantities, source)
 
     geometries = list(geometries)
     if not geometries:

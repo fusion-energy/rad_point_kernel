@@ -73,6 +73,34 @@ def test_parse_quantity_invalid_raises():
 
 # ---- Builder returns the right number of WW objects ------------------------
 
+@pytest.mark.parametrize("shorthand, explicit", [
+    ("flux-neutron", ["flux-neutron"]),
+    (["dose-AP-total"], ["dose-AP-neutron", "dose-AP-coupled-photon"]),
+])
+def test_equivalent_quantity_requests(concrete, neutron_14mev, shorthand, explicit):
+    pytest.importorskip("openmc")
+    layers = [rpk.Layer(100.0, concrete)]
+    actual = rpk.build_weight_windows(layers, neutron_14mev, quantities=shorthand)
+    expected = rpk.build_weight_windows(layers, neutron_14mev, quantities=explicit)
+
+    assert len(actual) == len(expected) > 0
+    for window, reference in zip(actual, expected):
+        assert window.particle_type == reference.particle_type
+        np.testing.assert_allclose(window.mesh.r_grid, reference.mesh.r_grid)
+        np.testing.assert_allclose(window.energy_bounds, reference.energy_bounds)
+        np.testing.assert_allclose(window.lower_ww_bounds, reference.lower_ww_bounds)
+
+
+@pytest.mark.parametrize("particle, quantities", [
+    ("neutron", ["flux-neutron", "flux-photon"]),
+    ("photon", ["dose-AP-coupled-photon"]),
+    ("photon", ["dose-AP-total"]),
+])
+def test_rejects_wrong_source_before_skipping_thin_geometry(particle, quantities):
+    with pytest.raises(ValueError, match="requires a .* source"):
+        rpk.build_weight_windows([rpk.Layer(1)], rpk.Source(particle, 1e6), quantities=quantities)
+
+
 def test_returns_one_ww_for_neutron_flux(water, neutron_14mev):
     pytest.importorskip("openmc")
     # 70 cm water gives tau approx 3.5 for 14 MeV neutron flux, comfortably

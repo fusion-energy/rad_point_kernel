@@ -20,7 +20,11 @@ from rad_point_kernel_core import (
     importance_at,
 )
 
-from rad_point_kernel.buildup import _parse_quantity as _parse_quantity_str
+from rad_point_kernel.buildup import (
+    _check_quantity_against_source,
+    _expand_total_requests,
+    _parse_quantity as _parse_quantity_str,
+)
 
 _log = logging.getLogger("rad_point_kernel.weight_windows")
 
@@ -124,7 +128,7 @@ def build_weight_windows(
     quantities
         One or more tally-quantity strings, same vocabulary as
         ``compute_buildup``: ``"flux-neutron"``, ``"dose-AP-neutron"``,
-        ``"dose-AP-photon"``, ``"dose-AP-coupled-photon"``.
+        ``"dose-AP-photon"``, ``"dose-AP-coupled-photon"``, ``"dose-AP-total"``.
     log_ratio_per_bin
         Target log drop in importance between adjacent radial bins. Default
         1.0 (factor of e per bin, adjacent-bin ratio ≈ 2.7). Smaller values
@@ -143,9 +147,11 @@ def build_weight_windows(
         Length 2 for coupled n→γ: first element is the neutron WW, second is
         the photon WW driven by secondary-photon dose importance.
     """
-    qs = list(quantities)
+    qs = _expand_total_requests(quantities, source)
     if not qs:
         return []
+    for name in qs:
+        _check_quantity_against_source(_parse_quantity_str(name), source, name)
 
     # Pick the steepest quantity for the primary WW (§6a)
     driving = _select_driving_quantity(layers, source, qs)
