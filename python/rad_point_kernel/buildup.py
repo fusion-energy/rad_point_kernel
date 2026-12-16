@@ -215,7 +215,8 @@ def compute_buildup(
                 f"compute_buildup: geometries[{i}] has no layers - need at "
                 f"least one Layer to define an outer surface."
             )
-        total_thickness = sum(layer.thickness for layer in layers)
+        geometries[i] = [layer for layer in layers if layer.thickness != 0]
+        total_thickness = sum(layer.thickness for layer in geometries[i])
         if total_thickness <= 0:
             raise ValueError(
                 f"compute_buildup: geometries[{i}] has zero or negative total "
