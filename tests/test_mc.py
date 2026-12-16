@@ -230,3 +230,27 @@ def test_compute_buildup_accepts_total_dose_shorthand(iron):
     assert r.mc["dose-AP-total"] == pytest.approx(
         r.mc["dose-AP-neutron"] + r.mc["dose-AP-coupled-photon"], rel=1e-12
     )
+
+
+def test_surface_flux_matches_thin_shell_track_length(iron):
+    """Reference: track length / volume in a 5 to 5.0001 cm void shell (#32)."""
+    result = rpk.compute_buildup(
+        [[rpk.Layer(5, iron)]], rpk.Source("photon", 1e6),
+        ["flux-photon", "dose-AP-photon"], particles_per_batch=10_000,
+        batches=10, max_batches=10, use_weight_windows=False,
+    )[0]
+
+    assert result.mc["flux-photon"] == pytest.approx(1.56224e-3, rel=0.04, abs=0)
+    assert result.mc["dose-AP-photon"] == pytest.approx(4.23304e-15, rel=0.04, abs=0)
+
+
+def test_radial_surface_flux_matches_point_kernel():
+    dilute_iron = rpk.Material({"Fe": 1.0}, density=1e-12)
+    result = rpk.compute_buildup(
+        [[rpk.Layer(5, dilute_iron)]], rpk.Source("photon", 1e6),
+        ["flux-photon", "dose-AP-photon"], particles_per_batch=100,
+        batches=5, max_batches=5,
+    )[0]
+
+    for quantity in ("flux-photon", "dose-AP-photon"):
+        assert result.mc[quantity] == pytest.approx(result.pk[quantity], rel=1e-8, abs=0)

@@ -13,7 +13,7 @@ This gives you everything for point-kernel calculations, build-up factor fitting
 !!! warning "Linux and macOS only"
     OpenMC is currently available for Linux and macOS; there are no supported Windows builds. Rad Point Kernel itself works on Windows, but the Monte Carlo build-up features require OpenMC.
 
-To compute build-up factors from Monte Carlo simulation, you also need OpenMC. OpenMC must be installed separately:
+Monte Carlo build-up calculations require OpenMC 0.16.0 or newer for scalar surface flux tallies. Install OpenMC separately:
 
 **Pre-built wheels (easiest):**
 

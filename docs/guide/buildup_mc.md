@@ -6,6 +6,8 @@ The point-kernel method computes uncollided flux: the fraction of particles that
 
 `compute_buildup` runs OpenMC Monte Carlo simulations on a list of geometries and returns the ratio of Monte Carlo result to point-kernel result for each.
 
+OpenMC scores scalar flux on the outer sphere. A particle crossing at an angle contributes more fluence than a radial crossing. Counting crossings alone measures leakage current and underestimates the flux after scattering. Dose uses the same surface flux weighted by the energy-dependent dose coefficient.
+
 !!! note
     This requires OpenMC. See [Installation](installation.md#openmc-for-monte-carlo-build-up-factors) for instructions.
 

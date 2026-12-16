@@ -363,17 +363,19 @@ def _run_mc(layers, source, coupled, quantities, particles_per_batch, batches, m
 
     # Tallies
     surface_filter = openmc.SurfaceFilter([spheres[-1]])
+    particle_filters = {}
     tallies_obj = openmc.Tallies()
     tally_map = {}
 
-    for q_name, (measure, geo, particle, _is_coupled) in quantities:
-        tally_particle = particle
-        particle_filter = openmc.ParticleFilter([tally_particle])
+    for q_name, (measure, geo, tally_particle, _is_coupled) in quantities:
+        if tally_particle not in particle_filters:
+            particle_filters[tally_particle] = openmc.ParticleFilter([tally_particle])
+        particle_filter = particle_filters[tally_particle]
 
         if measure == "flux":
             tally = openmc.Tally(name=q_name)
             tally.filters = [surface_filter, particle_filter]
-            tally.scores = ["current"]
+            tally.scores = ["flux"]
             tally.triggers.append(openmc.Trigger("rel_err", trigger_rel_err))
         else:
             energy, coeffs = openmc.data.dose_coefficients(tally_particle, geo)
@@ -382,7 +384,7 @@ def _run_mc(layers, source, coupled, quantities, particles_per_batch, batches, m
                 surface_filter, particle_filter,
                 openmc.EnergyFunctionFilter(energy, coeffs, interpolation="log-log"),
             ]
-            tally.scores = ["current"]
+            tally.scores = ["flux"]
             tally.triggers.append(openmc.Trigger("rel_err", trigger_rel_err))
 
         tallies_obj.append(tally)
