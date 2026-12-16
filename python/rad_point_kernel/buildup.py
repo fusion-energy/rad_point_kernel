@@ -196,9 +196,9 @@ def compute_buildup(
 
     Returns:
         List of BuildupResult, one per geometry. MC flux and dose are returned
-        per source particle. Apply an absolute strength via
-        `result.scale(strength)` to land in the unit you want (Sv/hr for
-        particles/sec, Sv/shot for particles/shot, etc.).
+        per source particle. With `result.scale(strength)`, particles/s gives
+        Sv/s, particles/hr gives Sv/hr, and particles/shot gives Sv/shot.
+        For a rate in particles/s, use `result.scale(rate * 3600)` for Sv/hr.
     """
     if isinstance(quantities, str):
         quantities = [quantities]
