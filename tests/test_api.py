@@ -808,3 +808,30 @@ class TestDoseGeometryValidation:
         for geo in ("AP", "PA", "RLAT", "LLAT", "ROT", "ISO"):
             result = rpk.calculate_dose(layers=layers, source=s, geometry=geo)
             assert result.dose > 0
+
+
+class TestVoidBuildup:
+    def test_photon_spectrum_through_void_layers(self):
+        layers = [rpk.Layer(4), rpk.Layer(6)]
+        source = rpk.Source("photon", [(1173e3, 1.0), (1333e3, 1.0)])
+        quantities = ["flux-photon", "dose-AP-photon"]
+        result = rpk.compute_buildup([layers], source, quantities)[0]
+
+        assert result.optical_thickness == 0.0
+        assert result.mc["flux-photon"] == pytest.approx(1 / (4 * math.pi * 10**2))
+        assert result.mc["dose-AP-photon"] == rpk.calculate_dose(layers, source, "AP").dose
+        for quantity in quantities:
+            assert result.mc[quantity] == result.pk[quantity]
+            assert result.buildup[quantity] == 1.0
+            assert result.mc_std_dev[quantity] == 0.0
+
+    @pytest.mark.filterwarnings("error:MC tally")
+    def test_void_produces_no_secondary_photons(self):
+        source = rpk.Source("neutron", 14.1e6)
+        result = rpk.compute_buildup([[rpk.Layer(10)]], source, ["dose-AP-total"])[0]
+
+        assert result.mc["dose-AP-coupled-photon"] == 0.0
+        assert result.mc_std_dev["dose-AP-coupled-photon"] == 0.0
+        assert result.mc["dose-AP-total"] == result.mc["dose-AP-neutron"] > 0
+        assert result.buildup["dose-AP-total"] == 1.0
+        assert result.mc_std_dev["dose-AP-total"] == 0.0

@@ -175,7 +175,8 @@ def compute_buildup(
 
     Args:
         geometries: List of layer lists, each defining a shield geometry
-            (Layer thicknesses in cm).
+            (Layer thicknesses in cm). All-void geometries use the exact
+            point-kernel solution with zero statistical uncertainty.
         source: Source object with particle type and energy (eV).
         quantities: Required. List of quantity strings. Particle is part
             of the name. Examples: "flux-neutron", "dose-AP-neutron",
@@ -254,13 +255,14 @@ def compute_buildup(
             pk_flux = calculate_flux(layers=layers, source=source)
             result.optical_thickness = pk_flux.optical_thickness
 
-            # Run MC
-            mc_data = _run_mc(
-                layers, source, needs_coupled,
-                parsed, particles_per_batch, batches, max_batches, trigger_rel_err,
-                use_weight_windows=use_weight_windows,
-                max_history_splits=max_history_splits,
-            )
+            mc_data = None
+            if any(layer.has_material for layer in layers):
+                mc_data = _run_mc(
+                    layers, source, needs_coupled,
+                    parsed, particles_per_batch, batches, max_batches, trigger_rel_err,
+                    use_weight_windows=use_weight_windows,
+                    max_history_splits=max_history_splits,
+                )
             _populate_result(result, layers, source, parsed, mc_data)
             result.synthesize_dose_totals()
             results.append(result)
@@ -423,13 +425,23 @@ def _run_mc(layers, source, coupled, quantities, particles_per_batch, batches, m
 
 
 def _populate_result(result, layers, source, quantities, mc_data):
-    """Fill a BuildupResult with MC data, PK references, and buildup factors."""
+    """Use the exact PK result for a pure void (mc_data is None)."""
     for q_name, (measure, geo, _particle, coupled) in quantities:
-        mc_val, mc_std = mc_data[q_name]
+        pk_val = 0.0
+        if not coupled:
+            if measure == "flux":
+                pk_val = calculate_flux(layers=layers, source=source).flux
+            else:
+                pk_val = calculate_dose(layers=layers, source=source, geometry=geo).dose
+            result.pk[q_name] = pk_val
+
+        mc_val, mc_std = (pk_val, 0.0) if mc_data is None else mc_data[q_name]
         result.mc[q_name] = mc_val
         result.mc_std_dev[q_name] = mc_std
+        if pk_val > 0:
+            result.buildup[q_name] = mc_val / pk_val
 
-        if mc_val == 0.0:
+        if mc_data is not None and mc_val == 0.0:
             thicknesses = [layer.thickness for layer in layers]
             warnings.warn(
                 f"MC tally '{q_name}' returned 0 for geometry with "
@@ -440,16 +452,3 @@ def _populate_result(result, layers, source, quantities, mc_data):
                 UserWarning,
                 stacklevel=2,
             )
-
-        # PK reference - only for primary particle quantities (not coupled secondary)
-        if not coupled:
-            if measure == "flux":
-                pk = calculate_flux(layers=layers, source=source)
-                pk_val = pk.flux
-            else:
-                pk = calculate_dose(layers=layers, source=source, geometry=geo)
-                pk_val = pk.dose
-
-            result.pk[q_name] = pk_val
-            if pk_val and pk_val > 0:
-                result.buildup[q_name] = mc_val / pk_val
