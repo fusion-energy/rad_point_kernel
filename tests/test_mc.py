@@ -67,6 +67,35 @@ def test_compute_buildup_single_geometry(iron):
     assert r.mc_std_dev["dose-AP-photon"] >= 0.0
 
 
+def test_zero_width_layers_do_not_change_geometry(iron):
+    inner = rpk.Layer(1, iron)
+    outer = rpk.Layer(1)
+    empty = rpk.Layer(0, iron)
+    geometries = [
+        [inner, outer],
+        [empty, inner, outer],
+        [inner, empty, outer],
+        [inner, outer, empty],
+    ]
+    results = rpk.compute_buildup(
+        geometries, rpk.Source("photon", 1e6), ["flux-photon"],
+        particles_per_batch=100, batches=5, max_batches=5,
+    )
+
+    assert len(results) == len(geometries)
+    assert [len(layers) for layers in geometries] == [2, 3, 3, 3]
+    for result in results[1:]:
+        assert result.mc == pytest.approx(results[0].mc)
+        assert result.pk == pytest.approx(results[0].pk)
+
+
+def test_zero_total_thickness_still_rejected(iron):
+    with pytest.raises(ValueError, match="zero or negative total thickness"):
+        rpk.compute_buildup(
+            [[rpk.Layer(0, iron), rpk.Layer(0)]], rpk.Source("photon", 1e6), ["flux-photon"]
+        )
+
+
 def test_compute_buildup_multiple_geometries(iron):
     thicknesses = [5, 10]
     geometries = [[rpk.Layer(thickness=t, material=iron)] for t in thicknesses]
